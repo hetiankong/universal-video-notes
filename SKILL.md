@@ -160,12 +160,17 @@ python -m src.cli.main --batch "BV1xxx" "BV2yyy" --download-workers 6 --note-wor
 
 | 变量名 | 说明 | 必需 |
 |--------|------|------|
-| `DEEPSEEK_API_KEY` | DeepSeek API Key | ✅ |
+| `DEEPSEEK_API_KEY` | DeepSeek API Key（默认 provider） | 使用 DeepSeek 时 |
+| `ATLASCLOUD_API_KEY` | Atlas Cloud API Key | 使用 Atlas 时 |
 
 ### 可选配置
 
 | 变量名 | 说明 | 场景 |
 |--------|------|------|
+| `LLM_PROVIDER` | `deepseek`（默认）或 `atlas` | 选择笔记生成 provider |
+| `LLM_MODEL` | 覆盖 provider 默认模型；Atlas 默认 `deepseek-ai/deepseek-v4-pro` | 选择具体文本模型 |
+| `LLM_MAX_TOKENS` | 最大输出 token；Atlas 默认 8192，最小 512 | 控制笔记长度 |
+| `LLM_BASE_URL` | 覆盖 OpenAI 兼容接口地址 | 自定义部署或代理 |
 | `FEISHU_APP_ID` | 飞书应用 ID | 上传到飞书 |
 | `FEISHU_APP_SECRET` | 飞书应用密钥 | 上传到飞书 |
 | `FEISHU_DOMAIN` | 飞书组织域名（如 `your-domain.feishu.cn` 中的 `your-domain`）| 生成飞书文档链接 |
@@ -177,6 +182,17 @@ python -m src.cli.main --batch "BV1xxx" "BV2yyy" --download-workers 6 --note-wor
 | `SENSEVOICE_DEVICE` | ASR 运行设备 `cuda`/`cpu`/`auto`（默认 `auto`）| 控制转录设备 |
 
 完整配置参考 `.env.example`。
+
+Atlas Cloud 是显式可选 provider，不会改变现有 DeepSeek 默认行为。启用时设置：
+
+```bash
+LLM_PROVIDER=atlas
+ATLASCLOUD_API_KEY=your-atlas-key
+LLM_MODEL=deepseek-ai/deepseek-v4-pro
+LLM_MAX_TOKENS=8192
+```
+
+运行前从 `https://api.atlascloud.ai/api/v1/models` 查询当前文本模型 ID。生成请求只提交一次；失败后检查错误再决定是否重试，避免重复消耗。
 
 ## 更多信息
 
