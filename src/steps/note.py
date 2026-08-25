@@ -120,7 +120,7 @@ DEFAULT_SYSTEM_PROMPT = '''# 角色设定
 
 def step_generate_note(video_id: str, system_prompt: str = None) -> Path:
     """
-    Generate structured notes using DeepSeek Chat
+    Generate structured notes using the configured LLM provider.
 
     Args:
         video_id: Video ID
@@ -140,29 +140,36 @@ def step_generate_note(video_id: str, system_prompt: str = None) -> Path:
 
     prompt_to_use = system_prompt if system_prompt else DEFAULT_SYSTEM_PROMPT
 
-    # Call DeepSeek API
+    # Call the selected OpenAI-compatible provider.
     try:
         from openai import OpenAI
     except ImportError:
         raise RuntimeError("未安装 openai 库")
 
-    client = OpenAI(
-        api_key=config.deepseek_api_key,
-        base_url=config.deepseek_base_url
-    )
+    api_key = config.llm_api_key
+    if not api_key:
+        key_name = "ATLASCLOUD_API_KEY" if config.llm_provider == "atlas" else "DEEPSEEK_API_KEY"
+        raise RuntimeError(f"未配置 {key_name}")
+
+    model = config.llm_model
+    client = OpenAI(api_key=api_key, base_url=config.llm_base_url)
 
     messages = [
         {"role": "system", "content": prompt_to_use},
         {"role": "user", "content": f"# 输入内容\n\n{transcript}"}
     ]
 
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=messages,
-        temperature=0.7,
-        stream=True,
-        timeout=300
-    )
+    request_options = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.7,
+        "stream": True,
+        "timeout": 300,
+    }
+    if config.llm_max_tokens is not None:
+        request_options["max_tokens"] = config.llm_max_tokens
+
+    response = client.chat.completions.create(**request_options)
 
     # Collect response
     result_chunks = []
@@ -180,7 +187,8 @@ def step_generate_note(video_id: str, system_prompt: str = None) -> Path:
 
     # Save model info
     note_info = {
-        "model": "deepseek-chat",
+        "provider": config.llm_provider,
+        "model": model,
         "generated_at": datetime.now().strftime('%Y-%m-%d %H:%M')
     }
     with open(temp.temp_dir / "note_info.json", 'w', encoding='utf-8') as f:

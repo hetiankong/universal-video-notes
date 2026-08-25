@@ -26,6 +26,17 @@ FEISHU_APP_ID=cli-xxx
 FEISHU_APP_SECRET=xxx
 ```
 
+如需使用 Atlas Cloud 生成笔记，显式选择 provider：
+
+```bash
+LLM_PROVIDER=atlas
+ATLASCLOUD_API_KEY=your-atlas-key
+LLM_MODEL=deepseek-ai/deepseek-v4-pro
+LLM_MAX_TOKENS=8192
+```
+
+Atlas 使用 `https://api.atlascloud.ai/v1` 的 OpenAI 兼容 Chat Completions 接口。可通过 `https://api.atlascloud.ai/api/v1/models` 查询当前模型 ID。
+
 ### 3. 开始使用
 
 ```bash
@@ -125,7 +136,8 @@ pip install -r requirements.txt
 
 ### API 调用失败
 
-- 检查 `DEEPSEEK_API_KEY` 是否正确设置
+- 检查所选 provider 对应的 `DEEPSEEK_API_KEY` 或 `ATLASCLOUD_API_KEY`
+- 检查 `LLM_MODEL` 是否仍在 provider 的实时模型目录中
 - 检查网络连接
 
 ## 性能参考

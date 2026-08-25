@@ -40,6 +40,17 @@ python setup.py
 DEEPSEEK_API_KEY=sk-your-key-here
 ```
 
+也可以选择 Atlas Cloud，通过同一个 OpenAI 兼容接口切换可用文本模型：
+
+```bash
+LLM_PROVIDER=atlas
+ATLASCLOUD_API_KEY=your-atlas-key
+LLM_MODEL=deepseek-ai/deepseek-v4-pro
+LLM_MAX_TOKENS=8192
+```
+
+Atlas 模型 ID 可从 `https://api.atlascloud.ai/api/v1/models` 实时查询。DeepSeek 仍是默认 provider；只有显式设置 `LLM_PROVIDER=atlas` 才会使用 Atlas Cloud。
+
 #### 3. 开始使用
 
 ```bash
@@ -55,6 +66,10 @@ python -m src.cli.main "https://www.youtube.com/watch?v=VIDEO_ID"
 | 变量名 | 说明 | 必需 |
 |--------|------|------|
 | `DEEPSEEK_API_KEY` | DeepSeek API Key | ✅ |
+| `LLM_PROVIDER` | `deepseek`（默认）或 `atlas` | 可选 |
+| `ATLASCLOUD_API_KEY` | Atlas Cloud API Key（选择 Atlas 时必需） | 可选 |
+| `LLM_MODEL` | 覆盖 provider 的默认模型 ID | 可选 |
+| `LLM_MAX_TOKENS` | 最大输出 token；Atlas 默认 8192，最小 512 | 可选 |
 | `FEISHU_APP_ID` | 飞书应用 ID | 可选 |
 | `FEISHU_APP_SECRET` | 飞书应用密钥 | 可选 |
 | `FEISHU_DOMAIN` | 飞书组织域名 | 可选 |
@@ -101,6 +116,17 @@ Copy `.env.example` to `.env` and fill in:
 DEEPSEEK_API_KEY=sk-your-key-here
 ```
 
+Alternatively, opt in to Atlas Cloud through its OpenAI-compatible endpoint:
+
+```bash
+LLM_PROVIDER=atlas
+ATLASCLOUD_API_KEY=your-atlas-key
+LLM_MODEL=deepseek-ai/deepseek-v4-pro
+LLM_MAX_TOKENS=8192
+```
+
+Discover current Atlas model IDs from `https://api.atlascloud.ai/api/v1/models`. DeepSeek remains the default provider; Atlas is used only when `LLM_PROVIDER=atlas` is set explicitly.
+
 #### 3. Start Using
 
 ```bash
@@ -116,6 +142,10 @@ python -m src.cli.main "https://www.youtube.com/watch?v=VIDEO_ID"
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `DEEPSEEK_API_KEY` | DeepSeek API Key | ✅ |
+| `LLM_PROVIDER` | `deepseek` (default) or `atlas` | Optional |
+| `ATLASCLOUD_API_KEY` | Atlas Cloud API key (required for Atlas) | Optional |
+| `LLM_MODEL` | Override the provider's default model ID | Optional |
+| `LLM_MAX_TOKENS` | Maximum output tokens; Atlas defaults to 8192, minimum 512 | Optional |
 | `FEISHU_APP_ID` | Feishu App ID | Optional |
 | `FEISHU_APP_SECRET` | Feishu App Secret | Optional |
 | `FEISHU_DOMAIN` | Feishu organization domain | Optional |

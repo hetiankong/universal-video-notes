@@ -12,6 +12,54 @@ class Config:
     """Configuration manager with .env support"""
 
     @property
+    def llm_provider(self) -> str:
+        provider = os.environ.get("LLM_PROVIDER", "deepseek").strip().lower()
+        if provider not in {"deepseek", "atlas"}:
+            raise ValueError("LLM_PROVIDER must be 'deepseek' or 'atlas'")
+        return provider
+
+    @property
+    def llm_api_key(self) -> str:
+        if self.llm_provider == "atlas":
+            return (
+                os.environ.get("ATLASCLOUD_API_KEY")
+                or os.environ.get("ATLAS_CLOUD_API_KEY", "")
+            )
+        return os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
+
+    @property
+    def llm_base_url(self) -> str:
+        custom_base_url = os.environ.get("LLM_BASE_URL")
+        if custom_base_url:
+            return custom_base_url.rstrip("/")
+        if self.llm_provider == "atlas":
+            return (
+                os.environ.get("ATLASCLOUD_API_BASE")
+                or os.environ.get("ATLAS_CLOUD_API_BASE")
+                or "https://api.atlascloud.ai/v1"
+            ).rstrip("/")
+        return os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1").rstrip("/")
+
+    @property
+    def llm_model(self) -> str:
+        custom_model = os.environ.get("LLM_MODEL")
+        if custom_model:
+            return custom_model
+        if self.llm_provider == "atlas":
+            return "deepseek-ai/deepseek-v4-pro"
+        return "deepseek-chat"
+
+    @property
+    def llm_max_tokens(self):
+        value = os.environ.get("LLM_MAX_TOKENS")
+        if value is None:
+            return 8192 if self.llm_provider == "atlas" else None
+        max_tokens = int(value)
+        if max_tokens < 512:
+            raise ValueError("LLM_MAX_TOKENS must be at least 512")
+        return max_tokens
+
+    @property
     def deepseek_api_key(self) -> str:
         return os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
 
